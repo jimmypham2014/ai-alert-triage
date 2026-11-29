@@ -54,8 +54,9 @@ def load_alerts(path):
     for n, a in enumerate(alerts, 1):
         if not isinstance(a, dict):
             raise ValueError(f"{path}: alert {n} is a {type(a).__name__}, expected a JSON object")
-    # Dashboard exports wrap the alert in "_source"; unwrap it
-    return [a.get("_source", a) for a in alerts]
+    # Dashboard exports wrap the alert in "_source"; unwrap it, but only when
+    # it is an object (a null or odd "_source" would otherwise crash later)
+    return [a["_source"] if isinstance(a.get("_source"), dict) else a for a in alerts]
 
 
 def slim_alert(alert):
